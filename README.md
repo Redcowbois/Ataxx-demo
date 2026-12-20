@@ -40,7 +40,19 @@ To setup the game, clone this repository and install the dependencies. Be sure t
 pip install -r requirements.txt
 ```
 
-## Playing a game
+## Playing in the Browser (Interactive Web UI)
+
+You can play Ataxx against any registered bot in your browser using the FastAPI web app:
+
+```bash
+python app.py
+# or with auto-reload:
+uvicorn app:app --reload
+```
+
+Then open `http://127.0.0.1:8000` to pick a bot (`Random`, `Greedy Corners`, `MCTS`, or `Student Alpha-Beta`), choose a board map from `boards/`, select your side (Blue or Brown), and play.
+
+## Playing a game (CLI)
 The simulator requires you to specify which agents should compete against each other. As a starting point, we provide you with several agents that uses the game interface. Following these examples, your goal is to add your own agents using the techniques taught in class. 
 
 For example, to play the game using two copies of the provided random agent (which takes a random action every turn), run the following:

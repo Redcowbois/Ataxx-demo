@@ -7,7 +7,8 @@ Quick navigation guide for both **humans** and **AI agents**. Keep this file upd
 ```text
 Ataxx-demo/
 ├── MAP.md                         # This file — top-level codebase index
-├── README.md                      # Setup, CLI usage, and project overview
+├── README.md                      # Setup, CLI usage, web server, and project overview
+├── app.py                         # Root web server launcher (delegates to src/web/app.py)
 ├── simulator.py                   # Root CLI entry point (delegates to src/simulation/simulator.py)
 ├── requirements.txt               # Python dependencies
 ├── authors.yaml                   # Team author metadata
@@ -35,10 +36,21 @@ Ataxx-demo/
 │   ├── ui/                        # Visualization
 │   │   ├── __init__.py            # Re-exports UIEngine
 │   │   └── renderer.py            # Matplotlib live board renderer (optional PDF frame export)
-│   └── utils/                     # Shared helpers & diagnostics
-│       ├── __init__.py            # Re-exports all_logging_disabled, SimpleProfiler
-│       ├── logging_utils.py       # Context manager to silence logging during autoplay
-│       └── profiler.py            # Standalone SimpleProfiler decorator/report utility
+│   ├── utils/                     # Shared helpers & diagnostics
+│   │   ├── __init__.py            # Re-exports all_logging_disabled, SimpleProfiler
+│   │   ├── logging_utils.py       # Context manager to silence logging during autoplay
+│   │   └── profiler.py            # Standalone SimpleProfiler decorator/report utility
+│   └── web/                       # FastAPI web backend + Vanilla HTML/CSS/JS frontend
+│       ├── __init__.py            # Re-exports app, create_app
+│       ├── app.py                 # FastAPI routes (/api/*) and StaticFiles mount at /
+│       ├── schemas.py             # Pydantic request/response models
+│       ├── service.py             # GameSession & GameManager (sessions, passes, bots)
+│       └── static/                # Static frontend assets served directly by FastAPI
+│           ├── index.html         # Single-column editorial UI (masthead, inline controls, board)
+│           ├── styles.css         # Off-white paper, 1px ink hairlines, hatched obstacles, clone/jump markers
+│           └── app.js             # Fetch API client, in-place board updates, bot turn loop, Escape to deselect
+├── tests/
+│   └── test_web_api.py            # Automated pytest suite for FastAPI endpoints & game flow
 ├── boards/                        # 7x7 CSV board layouts (0=empty, 1=P1, 2=P2, 3=obstacle)
 │   ├── big_x.csv
 │   ├── empty_7x7.csv              # Default board when --board_path is omitted
@@ -56,6 +68,12 @@ Ataxx-demo/
 
 | Looking for... | Path | Key Symbols |
 |---|---|---|
+| **Run interactive web site** | `app.py` | `app` (`uvicorn app:app`) |
+| **FastAPI routes & static mount** | `src/web/app.py` | `create_app`, `app` |
+| **Web game sessions & bot turns** | `src/web/service.py` | `GameManager`, `GameSession` |
+| **Web API schemas** | `src/web/schemas.py` | `MetaResponse`, `GameStateResponse`, `MoveRequest` |
+| **Web frontend (HTML/CSS/JS)** | `src/web/static/` | `index.html`, `styles.css`, `app.js` |
+| **Web API tests** | `tests/test_web_api.py` | `pytest tests/test_web_api.py` |
 | **Run a game from CLI** | `simulator.py` | `main()` (wraps `src.simulation.simulator`) |
 | **CLI flags & autoplay loop** | `src/simulation/simulator.py` | `get_args`, `Simulator`, `main` |
 | **Game loop & turn execution** | `src/core/world.py` | `World`, `step`, `render` |
@@ -104,6 +122,14 @@ Use these strings with `--player_1` and `--player_2`:
 ## Common Commands
 
 ```bash
+# Start interactive web UI (http://127.0.0.1:8000)
+python app.py
+# or with auto-reload during development
+uvicorn app:app --reload
+
+# Run web API tests
+pytest tests/test_web_api.py -v
+
 # Single game (console output)
 python simulator.py --player_1 random_agent --player_2 random_agent
 
