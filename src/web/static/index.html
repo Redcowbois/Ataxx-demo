@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ataxx</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <h1 class="wordmark">Ataxx</h1>
+      <details class="rules-disclosure">
+        <summary>Rules</summary>
+        <p>
+          Move a disc 1 square in any direction to clone it, or jump 2 squares to relocate it.
+          Landing next to opponent discs converts them to your color. Highest disc count wins.
+        </p>
+      </details>
+    </header>
+
+    <section class="match-bar" aria-label="Match controls">
+      <div class="control">
+        <label for="bot-select">Opponent</label>
+        <select id="bot-select"></select>
+      </div>
+
+      <div class="control">
+        <label for="board-select">Board</label>
+        <select id="board-select"></select>
+      </div>
+
+      <div class="control">
+        <span class="control-label" id="side-label">Play as</span>
+        <div class="segmented" role="group" aria-labelledby="side-label">
+          <button id="side-p1" type="button" class="seg-btn active" data-side="1" aria-pressed="true">
+            <span class="dot dot-p1" aria-hidden="true"></span>Blue
+          </button>
+          <button id="side-p2" type="button" class="seg-btn" data-side="2" aria-pressed="false">
+            <span class="dot dot-p2" aria-hidden="true"></span>Brown
+          </button>
+        </div>
+      </div>
+
+      <button id="new-game-btn" type="button" class="restart-btn">Restart</button>
+    </section>
+
+    <p id="bot-description" class="bot-note"></p>
+
+    <main class="stage">
+      <section class="scoreboard" aria-label="Score and turn status">
+        <div id="player-p1" class="player-stat">
+          <span class="dot dot-p1" aria-hidden="true"></span>
+          <div class="player-label">
+            <span class="player-name">Blue</span>
+            <span id="role-p1" class="player-role">You</span>
+          </div>
+          <span id="score-p1" class="player-count">2</span>
+        </div>
+
+        <div class="status-center">
+          <div id="status-text" class="status-text" role="status" aria-live="polite">Loading…</div>
+          <div id="move-counter" class="move-counter">Move 0 / 147</div>
+        </div>
+
+        <div id="player-p2" class="player-stat player-stat-right">
+          <span id="score-p2" class="player-count">2</span>
+          <div class="player-label">
+            <span class="player-name">Brown</span>
+            <span id="role-p2" class="player-role">Bot</span>
+          </div>
+          <span class="dot dot-p2" aria-hidden="true"></span>
+        </div>
+      </section>
+
+      <div class="territory-bar" aria-hidden="true">
+        <div id="bar-p1" class="territory-p1" style="width: 4%"></div>
+        <div class="territory-spacer"></div>
+        <div id="bar-p2" class="territory-p2" style="width: 4%"></div>
+      </div>
+
+      <div id="notice-banner" class="notice-strip hidden" role="status"></div>
+
+      <div class="board-wrap">
+        <div id="board" class="board" role="grid" aria-label="Ataxx board"></div>
+      </div>
+
+      <footer class="board-key" aria-label="Board markers">
+        <span class="key-item"><span class="key-clone" aria-hidden="true"></span>Clone (+1)</span>
+        <span class="key-item"><span class="key-jump" aria-hidden="true"></span>Jump (2 tiles)</span>
+        <span class="key-item"><span class="key-obstacle" aria-hidden="true"></span>Obstacle</span>
+        <span class="key-item"><span class="key-last" aria-hidden="true"></span>Last move</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

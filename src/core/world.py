@@ -1,8 +1,6 @@
 import numpy as np
 from copy import deepcopy
 import traceback
-from src.agents import HumanAgent  # noqa: F401 - importing package registers all agents
-from src.ui.renderer import UIEngine
 from time import sleep, time
 import click
 import logging
@@ -52,6 +50,11 @@ class World:
         """
         # Two players
         logger.info("Initialize the game world")
+        # Ensure all built-in agents are registered before registry lookup
+        import src.agents  # noqa: F401
+        from src.agents.human_agent import HumanAgent
+
+        self._human_agent_cls = HumanAgent
         # Load agents as defined in decorators
         self.player_1_name = player_1
         self.player_2_name = player_2
@@ -115,7 +118,9 @@ class World:
         self.display_save_path = display_save_path
 
         if display_ui:
-            # Initialize UI Engine
+            # Initialize UI Engine (lazy import avoids loading matplotlib in headless/web runs)
+            from src.ui.renderer import UIEngine
+
             logger.info(
                 f"Initializing the UI Engine, with display_delay={display_delay} seconds"
             )
@@ -185,7 +190,7 @@ class World:
             except BaseException as e:
                 ex_type = type(e).__name__
                 if (
-                    "SystemExit" in ex_type and isinstance(self.get_current_agent(), HumanAgent)
+                    "SystemExit" in ex_type and isinstance(self.get_current_agent(), self._human_agent_cls)
                 ) or "KeyboardInterrupt" in ex_type:
                     sys.exit(0)
                 print(
