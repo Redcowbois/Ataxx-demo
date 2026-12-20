@@ -26,10 +26,12 @@ def test_serves_static_index_under_ataxx_subpath(client: TestClient) -> None:
     assert res.status_code == 200
     assert "Ataxx" in res.text
     assert 'href="styles.css"' in res.text
+    assert 'href="favicon.svg"' in res.text
     assert 'src="config.js"' in res.text
     assert 'src="app.js"' in res.text
 
     assert client.get("/ataxx/styles.css").status_code == 200
+    assert client.get("/ataxx/favicon.svg").status_code == 200
     assert client.get("/ataxx/config.js").status_code == 200
     assert client.get("/ataxx/app.js").status_code == 200
 
