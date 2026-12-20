@@ -50,7 +50,15 @@ python app.py
 uvicorn app:app --reload
 ```
 
-Then open `http://127.0.0.1:8000` to pick a bot (`Random`, `Greedy Corners`, `MCTS`, or `Student Alpha-Beta`), choose a board map from `boards/`, select your side (Blue or Brown), and play.
+Then open `http://127.0.0.1:8000/ataxx/` to pick a bot (`Random`, `Greedy Corners`, `MCTS`, or `Student Alpha-Beta`), choose a board map from `boards/`, select your side (Blue or Brown), and play.
+
+The app mounts at `/ataxx` by default (suitable for `domain.com/ataxx`). You can override the mount prefix via the `ATAXX_BASE_PATH` environment variable (e.g., `ATAXX_BASE_PATH=""` if your reverse proxy strips `/ataxx`).
+
+### Deploying Frontend on GitHub Pages + Separate Backend API
+
+1. **Backend**: Deploy the FastAPI app (`uvicorn app:app --host 0.0.0.0 --port $PORT`) and set `ATAXX_CORS_ORIGINS` to your GitHub Pages origin (e.g., `https://<username>.github.io`).
+2. **Frontend**: In GitHub repo **Settings → Pages**, set Source to **GitHub Actions**. Then add a repository variable (`Settings → Secrets and variables → Actions → Variables`) named `ATAXX_API_BASE_URL` pointing to your backend API (e.g., `https://your-api.example.com/ataxx/api`, or `.../api` if `ATAXX_BASE_PATH=""`).
+3. Pushing to `main` runs `.github/workflows/pages.yml`, which injects `ATAXX_API_BASE_URL` into `src/web/static/config.js` and publishes `src/web/static/` directly. For local/same-origin runs, `config.js` stays empty and uses relative `api/...` URLs automatically.
 
 ## Playing a game (CLI)
 The simulator requires you to specify which agents should compete against each other. As a starting point, we provide you with several agents that uses the game interface. Following these examples, your goal is to add your own agents using the techniques taught in class. 

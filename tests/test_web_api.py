@@ -16,15 +16,53 @@ def client() -> TestClient:
     return TestClient(app)
 
 
-def test_serves_static_index(client: TestClient) -> None:
-    res = client.get("/")
+def test_serves_static_index_under_ataxx_subpath(client: TestClient) -> None:
+    # Visiting /ataxx without trailing slash redirects cleanly to /ataxx/
+    redir = client.get("/ataxx", follow_redirects=False)
+    assert redir.status_code == 307
+    assert redir.headers["location"] == "/ataxx/"
+
+    res = client.get("/ataxx/")
     assert res.status_code == 200
     assert "Ataxx" in res.text
-    assert "/app.js" in res.text
+    assert 'href="styles.css"' in res.text
+    assert 'src="config.js"' in res.text
+    assert 'src="app.js"' in res.text
+
+    assert client.get("/ataxx/styles.css").status_code == 200
+    assert client.get("/ataxx/config.js").status_code == 200
+    assert client.get("/ataxx/app.js").status_code == 200
+
+
+def test_cors_headers_when_origins_configured() -> None:
+    origin = "https://example.github.io"
+    app = create_app(GameManager(), cors_origins=[origin])
+    cors_client = TestClient(app)
+
+    preflight = cors_client.options(
+        "/ataxx/api/games",
+        headers={
+            "Origin": origin,
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "Content-Type",
+        },
+    )
+    assert preflight.status_code == 200
+    assert preflight.headers.get("access-control-allow-origin") == origin
+
+    meta_res = cors_client.get("/ataxx/api/meta", headers={"Origin": origin})
+    assert meta_res.status_code == 200
+    assert meta_res.headers.get("access-control-allow-origin") == origin
+
+
+def test_health_endpoint(client: TestClient) -> None:
+    res = client.get("/ataxx/api/health")
+    assert res.status_code == 200
+    assert res.json() == {"status": "ok"}
 
 
 def test_meta_lists_bots_and_boards(client: TestClient) -> None:
-    res = client.get("/api/meta")
+    res = client.get("/ataxx/api/meta")
     assert res.status_code == 200
     data = res.json()
 
@@ -46,7 +84,7 @@ def test_meta_lists_bots_and_boards(client: TestClient) -> None:
 
 def test_create_game_human_first_and_valid_move_classification(client: TestClient) -> None:
     res = client.post(
-        "/api/games",
+        "/ataxx/api/games",
         json={"bot_id": "random_agent", "board_id": "empty_7x7", "human_player": 1},
     )
     assert res.status_code == 200
@@ -65,7 +103,7 @@ def test_create_game_human_first_and_valid_move_classification(client: TestClien
     # Verify a clone move adds 1 disc and passes turn to bot
     clone_move = next(m for m in state["valid_moves"] if m["move_type"] == "clone")
     move_res = client.post(
-        f"/api/games/{state['game_id']}/move",
+        f"/ataxx/api/games/{state['game_id']}/move",
         json={"src": clone_move["src"], "dest": clone_move["dest"]},
     )
     assert move_res.status_code == 200
@@ -76,7 +114,7 @@ def test_create_game_human_first_and_valid_move_classification(client: TestClien
     assert after_human["valid_moves"] == []
 
     # Bot takes its turn
-    bot_res = client.post(f"/api/games/{state['game_id']}/bot-move")
+    bot_res = client.post(f"/ataxx/api/games/{state['game_id']}/bot-move")
     assert bot_res.status_code == 200
     after_bot = bot_res.json()
     assert after_bot["current_player"] == 1
@@ -87,7 +125,7 @@ def test_create_game_human_first_and_valid_move_classification(client: TestClien
 
 def test_create_game_human_second_bot_moves_first(client: TestClient) -> None:
     res = client.post(
-        "/api/games",
+        "/ataxx/api/games",
         json={"bot_id": "greedy_corners_agent", "board_id": "big_x", "human_player": 2},
     )
     assert res.status_code == 200
@@ -100,13 +138,13 @@ def test_create_game_human_second_bot_moves_first(client: TestClient) -> None:
 
     # Human trying to move out of turn is rejected
     bad_turn = client.post(
-        f"/api/games/{state['game_id']}/move",
+        f"/ataxx/api/games/{state['game_id']}/move",
         json={"src": [0, 6], "dest": [0, 5]},
     )
     assert bad_turn.status_code == 400
 
     # Bot plays opening move as Player 1
-    bot_res = client.post(f"/api/games/{state['game_id']}/bot-move")
+    bot_res = client.post(f"/ataxx/api/games/{state['game_id']}/bot-move")
     assert bot_res.status_code == 200
     after_bot = bot_res.json()
     assert after_bot["current_player"] == 2
@@ -115,23 +153,23 @@ def test_create_game_human_second_bot_moves_first(client: TestClient) -> None:
 
 
 def test_illegal_move_and_unknown_game_errors(client: TestClient) -> None:
-    assert client.get("/api/games/does-not-exist").status_code == 404
+    assert client.get("/ataxx/api/games/does-not-exist").status_code == 404
     assert (
         client.post(
-            "/api/games",
+            "/ataxx/api/games",
             json={"bot_id": "human_agent", "board_id": "empty_7x7", "human_player": 1},
         ).status_code
         == 400
     )
 
     state = client.post(
-        "/api/games",
+        "/ataxx/api/games",
         json={"bot_id": "random_agent", "board_id": "the_wall", "human_player": 1},
     ).json()
 
     # Jump 3 tiles away -> illegal
     bad_move = client.post(
-        f"/api/games/{state['game_id']}/move",
+        f"/ataxx/api/games/{state['game_id']}/move",
         json={"src": [0, 0], "dest": [3, 3]},
     )
     assert bad_move.status_code == 400
@@ -143,11 +181,11 @@ def test_illegal_move_and_unknown_game_errors(client: TestClient) -> None:
 )
 def test_all_registered_bots_can_play_a_turn(client: TestClient, bot_id: str) -> None:
     state = client.post(
-        "/api/games",
+        "/ataxx/api/games",
         json={"bot_id": bot_id, "board_id": "empty_7x7", "human_player": 2},
     ).json()
 
-    res = client.post(f"/api/games/{state['game_id']}/bot-move")
+    res = client.post(f"/ataxx/api/games/{state['game_id']}/bot-move")
     assert res.status_code == 200
     after = res.json()
     assert after["move_count"] == 1

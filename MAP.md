@@ -42,13 +42,16 @@ Ataxx-demo/
 │   │   └── profiler.py            # Standalone SimpleProfiler decorator/report utility
 │   └── web/                       # FastAPI web backend + Vanilla HTML/CSS/JS frontend
 │       ├── __init__.py            # Re-exports app, create_app
-│       ├── app.py                 # FastAPI routes (/api/*) and StaticFiles mount at /
+│       ├── app.py                 # FastAPI routes (/ataxx/api/*) and StaticFiles mount at /ataxx
 │       ├── schemas.py             # Pydantic request/response models
 │       ├── service.py             # GameSession & GameManager (sessions, passes, bots)
-│       └── static/                # Static frontend assets served directly by FastAPI
+│       └── static/                # Static frontend assets served directly by FastAPI (or GitHub Pages)
 │           ├── index.html         # Single-column editorial UI (masthead, inline controls, board)
 │           ├── styles.css         # Off-white paper, 1px ink hairlines, hatched obstacles, clone/jump markers
+│           ├── config.js          # Runtime API_BASE_URL config (empty for same-origin; injected on GH Pages)
 │           └── app.js             # Fetch API client, in-place board updates, bot turn loop, Escape to deselect
+├── .github/workflows/
+│   └── pages.yml                  # GitHub Pages deploy workflow for src/web/static/
 ├── tests/
 │   └── test_web_api.py            # Automated pytest suite for FastAPI endpoints & game flow
 ├── boards/                        # 7x7 CSV board layouts (0=empty, 1=P1, 2=P2, 3=obstacle)
@@ -122,7 +125,7 @@ Use these strings with `--player_1` and `--player_2`:
 ## Common Commands
 
 ```bash
-# Start interactive web UI (http://127.0.0.1:8000)
+# Start interactive web UI (http://127.0.0.1:8000/ataxx/)
 python app.py
 # or with auto-reload during development
 uvicorn app:app --reload

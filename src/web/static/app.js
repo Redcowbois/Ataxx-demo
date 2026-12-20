@@ -265,8 +265,18 @@ async function handleCellClick(r, c) {
   }
 }
 
-async function apiRequest(url, options = {}) {
-  const res = await fetch(url, {
+const API_BASE = (
+  (window.ATAXX_CONFIG && window.ATAXX_CONFIG.API_BASE_URL) ||
+  "api"
+).replace(/\/+$/, "");
+
+function apiUrl(path) {
+  const cleanPath = String(path).replace(/^\/+/, "");
+  return `${API_BASE}/${cleanPath}`;
+}
+
+async function apiRequest(path, options = {}) {
+  const res = await fetch(apiUrl(path), {
     headers: { "Content-Type": "application/json" },
     ...options,
   });
@@ -284,7 +294,7 @@ async function submitHumanMove(src, dest) {
   render();
 
   try {
-    const updated = await apiRequest(`/api/games/${gameState.game_id}/move`, {
+    const updated = await apiRequest(`games/${gameState.game_id}/move`, {
       method: "POST",
       body: JSON.stringify({ src, dest }),
     });
@@ -312,7 +322,7 @@ async function triggerBotTurn(gen) {
   render();
 
   try {
-    const updated = await apiRequest(`/api/games/${gameState.game_id}/bot-move`, {
+    const updated = await apiRequest(`games/${gameState.game_id}/bot-move`, {
       method: "POST",
     });
     if (gen !== gameGeneration) return;
@@ -343,7 +353,7 @@ async function startNewGame() {
   setStatus("Starting…");
 
   try {
-    const state = await apiRequest("/api/games", {
+    const state = await apiRequest("games", {
       method: "POST",
       body: JSON.stringify({
         bot_id: botSelect.value,
@@ -373,8 +383,11 @@ async function startNewGame() {
 }
 
 async function init() {
+  setStatus("Connecting…");
   try {
-    meta = await apiRequest("/api/meta");
+    // Lightweight ping on load (also wakes sleeping backend instances)
+    await apiRequest("health");
+    meta = await apiRequest("meta");
 
     botSelect.innerHTML = "";
     for (const bot of meta.bots) {
