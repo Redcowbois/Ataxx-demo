@@ -1,0 +1,1 @@
+"""Ataxx game simulation package."""

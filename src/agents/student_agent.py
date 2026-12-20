@@ -1,11 +1,11 @@
 # Students: Antoine Parise, Jiaqi Yang, and Thomas Nguyen
 from numpy.typing import NDArray
-from agents.agent import Agent
-from store import register_agent
+from src.agents.base import Agent
+from src.core.registry import register_agent
 import sys
 import numpy as np
 
-from helpers import execute_move, check_endgame, MoveCoordinates
+from src.core.helpers import execute_move, check_endgame, MoveCoordinates
 
 
 #------------- Debug tools ---------------- #

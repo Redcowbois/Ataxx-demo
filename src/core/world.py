@@ -1,15 +1,15 @@
 import numpy as np
 from copy import deepcopy
 import traceback
-from agents import *
-from ui import UIEngine
+from src.agents import HumanAgent  # noqa: F401 - importing package registers all agents
+from src.ui.renderer import UIEngine
 from time import sleep, time
 import click
 import logging
-from store import AGENT_REGISTRY
-from constants import *
+from src.core.registry import AGENT_REGISTRY
+from src.core.constants import *
 import sys
-from helpers import check_move_validity, execute_move, check_endgame, random_move, get_valid_moves, MoveCoordinates
+from src.core.helpers import check_move_validity, execute_move, check_endgame, random_move, get_valid_moves, MoveCoordinates
 
 logging.basicConfig(format="%(levelname)s:%(message)s", level=logging.INFO)
 

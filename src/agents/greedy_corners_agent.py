@@ -2,9 +2,9 @@
 #
 #
 
-from agents.agent import Agent
-from store import register_agent
-from helpers import get_valid_moves, execute_move
+from src.agents.base import Agent
+from src.core.registry import register_agent
+from src.core.helpers import get_valid_moves, execute_move
 import copy
 import random
 import numpy as np

@@ -1,6 +1,6 @@
 ## UI Placeholder
 import matplotlib.pyplot as plt
-from constants import *
+from src.core.constants import *
 from pathlib import Path
 
 

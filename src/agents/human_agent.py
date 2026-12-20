@@ -1,9 +1,9 @@
 # Human Input agent
 import sys
 
-from agents.agent import Agent
-from store import register_agent
-from helpers import MoveCoordinates, check_move_validity
+from src.agents.base import Agent
+from src.core.registry import register_agent
+from src.core.helpers import MoveCoordinates, check_move_validity
 
 
 @register_agent("human_agent")

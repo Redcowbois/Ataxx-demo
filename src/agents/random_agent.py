@@ -1,8 +1,8 @@
 import numpy as np
 
-from agents.agent import Agent
-from helpers import random_move
-from store import register_agent
+from src.agents.base import Agent
+from src.core.helpers import random_move
+from src.core.registry import register_agent
 
 
 # Important: you should register your agent with a name

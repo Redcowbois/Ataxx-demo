@@ -1,12 +1,12 @@
 # Student agent: Add your own agent here
-from agents.agent import Agent
-from store import register_agent
+from src.agents.base import Agent
+from src.core.registry import register_agent
 import sys
 import numpy as np
 import random
 from copy import deepcopy
 import time
-from helpers import random_move, execute_move, check_endgame, get_valid_moves
+from src.core.helpers import random_move, execute_move, check_endgame, get_valid_moves
 from collections import defaultdict
 
 '''

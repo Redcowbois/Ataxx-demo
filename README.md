@@ -1,5 +1,7 @@
 # Ataxx!
 
+See [MAP.md](MAP.md) for the full codebase directory structure and quick file lookup.
+
 **Project Description & Template** : https://www.overleaf.com/read/khdfckprxqtn#a952b1
 
 ## Setup
@@ -46,7 +48,7 @@ For example, to play the game using two copies of the provided random agent (whi
 python simulator.py --player_1 random_agent --player_2 random_agent
 ```
 
-This will spawn a random game board of size $N \times N$, and run the two agents of class [RandomAgent](agents/random_agent.py). You will be able to see their moves in the console.
+This will spawn a random game board of size $N \times N$, and run the two agents of class [RandomAgent](src/agents/random_agent.py). You will be able to see their moves in the console.
 
 ## Visualizing a game
 
@@ -58,7 +60,7 @@ python simulator.py --player_1 random_agent --player_2 random_agent --display
 
 ## Play on your own!
 
-To take control of one side of the game and compete against the random agent yourself, use a [`human_agent`](agents/human_agent.py) to play the game.
+To take control of one side of the game and compete against the random agent yourself, use a [`human_agent`](src/agents/human_agent.py) to play the game.
 
 ```bash
 python simulator.py --player_1 human_agent --player_2 random_agent --display
@@ -75,16 +77,16 @@ During autoplay, boards are drawn randomly from `--board_roster_dir` for each it
 
 **Notes**
 
-- Not all agents support autoplay (e.g. the human agent doesn't make sense this way). The variable `self.autoplay` in [Agent](agents/agent.py) can be set to `True` to allow the agent to be autoplayed. Typically this flag is set to false for a `human_agent`.
+- Not all agents support autoplay (e.g. the human agent doesn't make sense this way). The variable `self.autoplay` in [Agent](src/agents/base.py) can be set to `True` to allow the agent to be autoplayed. Typically this flag is set to false for a `human_agent`.
 - UI display will be disabled in an autoplay.
 
 ## Develop your own general agent(s):
 
 You need to write one agent and submit it for the class project, but you may develop additional agents during the development process to play against each other, gather data or similar. To write a general agent:
 
-1. Modify **ONLY** the [`student_agent.py`](agents/ab2.py) file in [`agents/`](agents/) directory, which extends the [`agents.Agent`](agents/agent.py) class.
+1. Modify **ONLY** the [`student_agent.py`](src/agents/student_agent.py) file in [`src/agents/`](src/agents/) directory, which extends the [`src.agents.base.Agent`](src/agents/base.py) class.
 2. Do not add any additional imports.
-3. Implement the `step` function with your game logic. Make extensive use of the functions imported from helpers.py which should be the majority of what you need to interact with the game. Any further logic can be coded directly in your file as global or class variables, functions, etc. **Do not import world.py.**
+3. Implement the `step` function with your game logic. Make extensive use of the functions imported from `src/core/helpers.py` which should be the majority of what you need to interact with the game. Any further logic can be coded directly in your file as global or class variables, functions, etc. **Do not import `src/core/world.py`.**
 4. Test your performance against the random_agent with:
 ```
 python simulator.py --player_1 student_agent --player_2 random_agent --autoplay
@@ -97,10 +99,10 @@ There can only be one file called `student_agent.py` which is already perfectly 
 Suppose you want to create `second_agent.py`, a second strategy for your student agent:
 1. Create the new file by starting from a copy of the provided student agent:
 ```
-cp agents/student_agent.py agents/second_agent.py
+cp src/agents/student_agent.py src/agents/second_agent.py
 ```
 2. Change the name in the decorator. Edit `@register_agent("student_agent")` to `@register_agent("second_agent")` and the class name from `MCTS_Agent` to `SecondAgent`. 
-3. Import your new agent in the [`__init__.py`](agents/__init__.py) file in [`agents/`](agents/) directory, by adding the line `from .second_agent import SecondAgent`
+3. Import your new agent in the [`__init__.py`](src/agents/__init__.py) file in [`src/agents/`](src/agents/) directory, by adding the line `from .second_agent import SecondAgent`
 4. Now you can run your two agents against each other in the simulator.py by running:
 ```
 python simulator.py --player_1 student_agent --player_2 second_agent --display
