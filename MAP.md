@@ -9,8 +9,11 @@ Ataxx-demo/
 ├── MAP.md                         # This file — top-level codebase index
 ├── README.md                      # Setup, CLI usage, web server, and project overview
 ├── app.py                         # Root web server launcher (delegates to src/web/app.py)
+├── Dockerfile                     # Backend container image (Cloud Run / Docker compatible)
+├── .dockerignore                  # Excludes venv, git, tests, artifacts from image build
 ├── simulator.py                   # Root CLI entry point (delegates to src/simulation/simulator.py)
-├── requirements.txt               # Python dependencies
+├── requirements.txt               # Full Python dependencies (CLI + UI + tests)
+├── requirements-backend.txt       # Slim runtime dependencies for the FastAPI container
 ├── authors.yaml                   # Team author metadata
 ├── LICENSE                        # MIT license
 ├── .gitignore
