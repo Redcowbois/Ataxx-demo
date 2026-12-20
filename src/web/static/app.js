@@ -428,10 +428,33 @@ async function init() {
     newGameBtn.addEventListener("click", startNewGame);
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && selectedSrc) {
-        selectedSrc = null;
-        render();
+      if (e.key === "Escape") {
+        document.querySelectorAll(".rules-disclosure[open]").forEach((el) => {
+          el.open = false;
+        });
+        if (selectedSrc) {
+          selectedSrc = null;
+          render();
+        }
       }
+    });
+
+    // Keep Rules and Info popups mutually exclusive and close on outside click
+    const disclosures = document.querySelectorAll(".rules-disclosure");
+    disclosures.forEach((el) => {
+      el.addEventListener("toggle", () => {
+        if (!el.open) return;
+        disclosures.forEach((other) => {
+          if (other !== el) other.open = false;
+        });
+      });
+    });
+    document.addEventListener("click", (e) => {
+      disclosures.forEach((el) => {
+        if (el.open && !el.contains(e.target)) {
+          el.open = false;
+        }
+      });
     });
 
     await startNewGame();

@@ -58,6 +58,12 @@ body {
   line-height: 1;
 }
 
+.masthead-links {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+
 .rules-disclosure {
   position: relative;
   font-size: 0.85rem;
@@ -90,6 +96,17 @@ body {
   font-size: 0.82rem;
   line-height: 1.45;
   z-index: 20;
+}
+
+.rules-disclosure a {
+  color: var(--p1);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-weight: 500;
+}
+
+.rules-disclosure a:hover {
+  color: var(--p1-rim);
 }
 
 /* Inline Match Bar */

@@ -49,7 +49,7 @@ BOT_METADATA: dict[str, tuple[str, str]] = {
         "Monte Carlo Tree Search prototype with heuristic-guided expansion.",
     ),
     "student_agent": (
-        "Student Alpha-Beta Bot",
+        "Alpha-Beta Bot",
         "Bitmask move generator with iterative deepening alpha-beta pruning (~2s/move).",
     ),
 }
