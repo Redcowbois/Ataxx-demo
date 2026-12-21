@@ -1,0 +1,51 @@
+name: Deploy Backend to Cloud Run
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "app.py"
+      - "Dockerfile"
+      - ".dockerignore"
+      - "requirements-backend.txt"
+      - "boards/**"
+      - "src/agents/**"
+      - "src/core/**"
+      - "src/web/*.py"
+      - "src/web/__init__.py"
+      - ".github/workflows/deploy-backend.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: "cloud-run-backend"
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SERVICE_NAME: ataxx-backend
+      REGION: us-central1
+      CORS_ORIGINS: ${{ vars.ATAXX_CORS_ORIGINS || 'https://redcowbois.github.io' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud (keyless WIF)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - name: Deploy to Cloud Run
+        uses: google-github-actions/deploy-cloudrun@v2
+        with:
+          service: ${{ env.SERVICE_NAME }}
+          region: ${{ env.REGION }}
+          source: .
+          flags: "--allow-unauthenticated --max-instances 1"
+          env_vars: "ATAXX_CORS_ORIGINS=${{ env.CORS_ORIGINS }}"

@@ -54,6 +54,7 @@ Ataxx-demo/
 │           ├── config.js          # Runtime API_BASE_URL config (empty for same-origin; injected on GH Pages)
 │           └── app.js             # Fetch API client, in-place board updates, bot turn loop, Escape to deselect
 ├── .github/workflows/
+│   ├── deploy-backend.yml         # Cloud Run auto-deploy workflow for backend changes
 │   └── pages.yml                  # GitHub Pages deploy workflow for src/web/static/
 ├── tests/
 │   └── test_web_api.py            # Automated pytest suite for FastAPI endpoints & game flow
