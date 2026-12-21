@@ -20,6 +20,10 @@ const playerP2El = document.getElementById("player-p2");
 const barP1El = document.getElementById("bar-p1");
 const barP2El = document.getElementById("bar-p2");
 const moveCounterEl = document.getElementById("move-counter");
+const welcomeDialog = document.getElementById("welcome-dialog");
+const welcomeCloseBtn = document.getElementById("welcome-close-btn");
+
+const WELCOME_STORAGE_KEY = "ataxx_seen_welcome";
 
 const FILES = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
@@ -382,7 +386,47 @@ async function startNewGame() {
   }
 }
 
+function setupWelcomeDialog() {
+  if (!welcomeDialog || typeof welcomeDialog.showModal !== "function") return;
+
+  const markSeen = () => {
+    try {
+      localStorage.setItem(WELCOME_STORAGE_KEY, "1");
+    } catch {
+      // Ignore storage errors (e.g. restricted browsing mode)
+    }
+  };
+
+  let seen = false;
+  try {
+    seen = localStorage.getItem(WELCOME_STORAGE_KEY) === "1";
+  } catch {
+    seen = false;
+  }
+
+  welcomeCloseBtn.addEventListener("click", () => {
+    markSeen();
+    welcomeDialog.close();
+  });
+
+  welcomeDialog.addEventListener("cancel", () => {
+    markSeen();
+  });
+
+  welcomeDialog.addEventListener("click", (e) => {
+    if (e.target === welcomeDialog) {
+      markSeen();
+      welcomeDialog.close();
+    }
+  });
+
+  if (!seen) {
+    welcomeDialog.showModal();
+  }
+}
+
 async function init() {
+  setupWelcomeDialog();
   setStatus("Connecting…");
   try {
     // Lightweight ping on load (also wakes sleeping backend instances)

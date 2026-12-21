@@ -105,6 +105,30 @@
     </main>
   </div>
 
+  <dialog id="welcome-dialog" class="welcome-dialog" aria-labelledby="welcome-title">
+    <div class="welcome-content">
+      <h2 id="welcome-title" class="welcome-title">Welcome to Ataxx</h2>
+      <p class="welcome-intro">
+        Play Ataxx against four AI agents from the COMP 424 project: Random, Greedy Corners,
+        MCTS, and an iterative deepening Alpha-Beta student agent. Pick your opponent, board
+        map, and side above to start a match.
+      </p>
+
+      <h3 class="welcome-subhead">How to play</h3>
+      <ul class="welcome-rules">
+        <li><span class="key-clone" aria-hidden="true"></span><span><strong>Clone</strong> — move 1 square in any direction to duplicate a disc.</span></li>
+        <li><span class="key-jump" aria-hidden="true"></span><span><strong>Jump</strong> — move 2 squares to relocate a disc.</span></li>
+        <li><span class="dot dot-p1" aria-hidden="true"></span><span><strong>Capture</strong> — landing next to opponent discs converts them to your color.</span></li>
+        <li><span class="key-obstacle" aria-hidden="true"></span><span><strong>Win</strong> — finish with more discs on the board when play ends.</span></li>
+      </ul>
+
+      <div class="welcome-actions">
+        <a href="COMP424_Report.pdf" target="_blank" rel="noopener" class="welcome-link">Read the report (PDF)</a>
+        <button id="welcome-close-btn" type="button" class="restart-btn">Start playing</button>
+      </div>
+    </div>
+  </dialog>
+
   <script src="config.js"></script>
   <script src="app.js"></script>
 </body>

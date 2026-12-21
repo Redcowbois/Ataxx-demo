@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import time
+
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
@@ -189,8 +191,11 @@ def test_all_registered_bots_can_play_a_turn(client: TestClient, bot_id: str) ->
         json={"bot_id": bot_id, "board_id": "empty_7x7", "human_player": 2},
     ).json()
 
+    started = time.monotonic()
     res = client.post(f"/ataxx/api/games/{state['game_id']}/bot-move")
+    elapsed = time.monotonic() - started
     assert res.status_code == 200
+    assert elapsed >= 0.28
     after = res.json()
     assert after["move_count"] == 1
     assert after["last_move"]["player"] == 1

@@ -7,6 +7,7 @@ from copy import deepcopy
 import logging
 from pathlib import Path
 import threading
+import time
 import traceback
 from typing import Literal
 import uuid
@@ -37,6 +38,7 @@ logger = logging.getLogger(__name__)
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 BOARDS_DIR = PROJECT_ROOT / "boards"
 MAX_SESSIONS = 200
+MIN_BOT_THINK_SECONDS = 0.3
 
 BOT_METADATA: dict[str, tuple[str, str]] = {
     "random_agent": ("Random Bot", "Picks a random legal move every turn."),
@@ -195,6 +197,7 @@ class GameSession:
                 raise InvalidActionError("It is currently the human player's turn.")
 
             self.notice = None
+            started_at = time.monotonic()
             move: MoveCoordinates | None = None
             try:
                 candidate = self.bot.step(
@@ -221,6 +224,10 @@ class GameSession:
 
             if move is None:
                 move = random_move(self.board, self.bot_player)
+
+            remaining = MIN_BOT_THINK_SECONDS - (time.monotonic() - started_at)
+            if remaining > 0:
+                time.sleep(remaining)
 
             if move is None:
                 # Defensive fallback if board state had no moves for bot
