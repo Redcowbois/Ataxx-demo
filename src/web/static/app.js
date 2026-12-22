@@ -23,8 +23,6 @@ const moveCounterEl = document.getElementById("move-counter");
 const welcomeDialog = document.getElementById("welcome-dialog");
 const welcomeCloseBtn = document.getElementById("welcome-close-btn");
 
-const WELCOME_STORAGE_KEY = "ataxx_seen_welcome";
-
 const FILES = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 let meta = { bots: [], boards: [] };
@@ -389,40 +387,17 @@ async function startNewGame() {
 function setupWelcomeDialog() {
   if (!welcomeDialog || typeof welcomeDialog.showModal !== "function") return;
 
-  const markSeen = () => {
-    try {
-      localStorage.setItem(WELCOME_STORAGE_KEY, "1");
-    } catch {
-      // Ignore storage errors (e.g. restricted browsing mode)
-    }
-  };
-
-  let seen = false;
-  try {
-    seen = localStorage.getItem(WELCOME_STORAGE_KEY) === "1";
-  } catch {
-    seen = false;
-  }
-
   welcomeCloseBtn.addEventListener("click", () => {
-    markSeen();
     welcomeDialog.close();
-  });
-
-  welcomeDialog.addEventListener("cancel", () => {
-    markSeen();
   });
 
   welcomeDialog.addEventListener("click", (e) => {
     if (e.target === welcomeDialog) {
-      markSeen();
       welcomeDialog.close();
     }
   });
 
-  if (!seen) {
-    welcomeDialog.showModal();
-  }
+  welcomeDialog.showModal();
 }
 
 async function init() {
