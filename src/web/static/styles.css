@@ -394,6 +394,10 @@ body {
   background: var(--last-move);
 }
 
+.cell.moving {
+  z-index: 3;
+}
+
 .cell.obstacle {
   background: repeating-linear-gradient(
     -45deg,

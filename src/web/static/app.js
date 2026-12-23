@@ -33,6 +33,42 @@ let busy = false;
 let gameGeneration = 0;
 let gridSizeBuilt = 0;
 let cellRefs = []; // 2D array of { button, disc }
+let lastAnimatedMoveKey = null;
+
+const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function animateLastMove(lastMove) {
+  if (!lastMove || REDUCED_MOTION.matches) return;
+
+  const moveKey = `${gameState.game_id}:${gameState.move_count}:${lastMove.src[0]},${lastMove.src[1]}->${lastMove.dest[0]},${lastMove.dest[1]}`;
+  if (moveKey === lastAnimatedMoveKey) return;
+  lastAnimatedMoveKey = moveKey;
+
+  const srcCell = cellRefs[lastMove.src[0]]?.[lastMove.src[1]]?.button;
+  const destRef = cellRefs[lastMove.dest[0]]?.[lastMove.dest[1]];
+  if (!srcCell || !destRef || typeof destRef.disc.animate !== "function") return;
+
+  const srcRect = srcCell.getBoundingClientRect();
+  const destRect = destRef.button.getBoundingClientRect();
+  const dx = srcRect.left - destRect.left;
+  const dy = srcRect.top - destRect.top;
+  if (dx === 0 && dy === 0) return;
+
+  destRef.button.classList.add("moving");
+  const anim = destRef.disc.animate(
+    [
+      { transform: `translate(${dx}px, ${dy}px)` },
+      { transform: "translate(0, 0)" },
+    ],
+    {
+      duration: lastMove.move_type === "jump" ? 380 : 280,
+      easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+    }
+  );
+  anim.onfinish = anim.oncancel = () => {
+    destRef.button.classList.remove("moving");
+  };
+}
 
 function playerName(p) {
   return p === 1 ? "Blue" : "Brown";
@@ -235,6 +271,8 @@ function render() {
       }
     }
   }
+
+  animateLastMove(lastMove);
 }
 
 async function handleCellClick(r, c) {
@@ -350,6 +388,7 @@ async function startNewGame() {
   gameGeneration += 1;
   const gen = gameGeneration;
   selectedSrc = null;
+  lastAnimatedMoveKey = null;
   busy = true;
   newGameBtn.disabled = true;
   setStatus("Starting…");
